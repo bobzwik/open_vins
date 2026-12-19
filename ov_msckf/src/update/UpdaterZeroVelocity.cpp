@@ -65,6 +65,7 @@ UpdaterZeroVelocity::UpdaterZeroVelocity(UpdaterOptions &options, NoiseManager &
 bool UpdaterZeroVelocity::try_update(std::shared_ptr<State> state, double timestamp) {
 
   // Return if we don't have any imu data yet
+  std::unique_lock<std::mutex> lck(imu_data_mtx);
   if (imu_data.empty()) {
     last_zupt_state_timestamp = 0.0;
     return false;
@@ -95,6 +96,7 @@ bool UpdaterZeroVelocity::try_update(std::shared_ptr<State> state, double timest
 
   // Select bounding inertial measurements
   std::vector<ov_core::ImuData> imu_recent = Propagator::select_imu_readings(imu_data, time0, time1);
+  lck.unlock();
 
   // Move forward in time
   last_prop_time_offset = t_off_new;
